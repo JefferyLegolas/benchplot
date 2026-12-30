@@ -1,0 +1,30 @@
+BenchPlot Proprietary Software License (All Rights Reserved)
+
+Copyright (c) 2026 Tianli Shi (JefferyLegolas). All rights reserved.
+
+1. Permitted Free Online Use
+   Individuals, students, educators, and academic researchers are granted a
+   non-exclusive, revocable right to use the official hosted BenchPlot web
+   application at https://jefferylegolas.github.io/benchplot/ free of charge
+   for personal, educational, and scientific research figure generation.
+   You retain full ownership of your own data, exported SVG/PNG figures,
+   and generated Python/R/LaTeX scripts.
+
+2. Restrictions (Without a Written Commercial License)
+   You may NOT:
+   (a) copy, clone, mirror, redistribute, or self-host the BenchPlot web
+       application files on another domain, intranet, or local distribution;
+   (b) reverse engineer, decompile, disassemble, deobfuscate, or attempt to
+       derive the source code or bypass technical domain-lock protections;
+   (c) white-label, resell, sublicense, or embed BenchPlot in any commercial
+       product or SaaS offering.
+
+3. Commercial & On-Premise Licensing
+   For commercial redistribution, internal enterprise air-gapped Docker
+   deployment, proprietary instrument parsers, or BenchPlot Pro/Lab licensing,
+   see COMMERCIAL_LICENSE.md or contact: stlmvp@163.com.
+
+4. Disclaimer
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
