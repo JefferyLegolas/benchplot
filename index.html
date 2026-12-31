@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BenchPlot — Local-First Scientific Graphing &amp; Statistics Studio</title>
+  <meta name="description" content="Spacious, zero-install scientific plotting and statistical analysis studio for all disciplines. Editable spreadsheet, 6 publication chart types, exact t-test/ANOVA significance, and Vector SVG, 600 DPI PNG, Python matplotlib &amp; R ggplot2 export." />
+  <meta name="theme-color" content="#141714" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./assets/app.min.css?v=2c1fb0e43d" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="#top" aria-label="BenchPlot">
+          <img src="./assets/icon.svg" alt="" width="28" height="28" class="brand-mark" />
+          <span class="brand-word">BenchPlot</span>
+          <span class="brand-pill" data-i18n="brandTag">LOCAL STUDIO</span>
+        </a>
+        <span class="privacy-chip" title="100% browser-local execution — raw data never leaves your device">
+          <span class="privacy-dot"></span>
+          <span data-i18n="privacyShort">100% Local · Private</span>
+        </span>
+      </div>
+      <nav class="step-nav" id="stepNav" aria-label="Workflow steps">
+        <button class="step-pill" data-step="1" type="button" data-i18n="step1">01 Data</button>
+        <button class="step-pill active" data-step="2" type="button" data-i18n="step2">02 Visualize &amp; Stats</button>
+        <button class="step-pill" data-step="3" type="button" data-i18n="step3">03 Style</button>
+        <button class="step-pill" data-step="4" type="button" data-i18n="step4">04 Export &amp; Code</button>
+      </nav>
+      <div class="header-actions">
+        <button id="installPwaBtn" class="btn btn-soft btn-sm hidden" type="button" data-i18n="installBtn">Install PWA</button>
+        <button id="guideBtn" class="btn btn-soft btn-sm" type="button" data-i18n="guideBtn">? Guide</button>
+        <button id="servicesBtn" class="btn btn-pro btn-sm" type="button"><span class="pro-dot"></span><span data-i18n="servicesBtn">Pro &amp; License</span></button>
+        <button id="langToggle" class="lang-switch" type="button" aria-label="Switch Language">
+          <span data-lang="en" class="active">EN</span>
+          <span data-lang="zh">中</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="top">
+    <section id="view-step-1" class="step-view hidden">
+      <div class="container-narrow">
+        <div class="hero-band">
+          <div>
+            <div class="kicker" data-i18n="dataHeroKicker">STEP 01 · DATA TABLE</div>
+            <h1 class="page-title" data-i18n="dataHeroTitle">Paste from Excel, drop a CSV, or start from a template</h1>
+            <p class="page-sub" data-i18n="dataHeroSub">Every calculation runs privately in your browser. Zero bytes are ever uploaded to a server.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="uploadBtn" class="btn btn-carbon" type="button" data-i18n="btnUploadCsv">Upload CSV / TSV</button>
+            <button id="pasteBtn" class="btn btn-soft" type="button" data-i18n="btnPasteExcel">Paste from Excel</button>
+            <button id="loadProjBtn" class="btn btn-ghost" type="button" data-i18n="btnLoadProject">Open Project</button>
+            <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.dat,.json" class="sr-only" />
+            <input id="projInput" type="file" accept=".json,.benchplot.json" class="sr-only" />
+          </div>
+        </div>
+        <div class="section-block">
+          <div class="section-label" data-i18n="templatesTitle">Cross-Disciplinary Templates</div>
+          <div id="templateGrid" class="template-grid"></div>
+        </div>
+        <div class="card sheet-card" id="dropZone">
+          <div class="sheet-toolbar">
+            <div class="sheet-meta">
+              <input id="datasetNameInput" class="dataset-title-input" type="text" value="Dataset" aria-label="Dataset name" />
+              <span id="sheetDimsBadge" class="dims-badge">12 rows × 4 cols</span>
+              <span class="sheet-hint" data-i18n="tableHint">Click any header or cell to edit values directly.</span>
+            </div>
+            <div class="sheet-btns">
+              <button id="addRowBtn" class="btn btn-soft btn-sm" type="button" data-i18n="btnAddRow">+ Row</button>
+              <button id="addColBtn" class="btn btn-soft btn-sm" type="button" data-i18n="btnAddCol">+ Column</button>
+            </div>
+          </div>
+          <div id="spreadsheetWrap" class="spreadsheet-wrap"></div>
+          <div class="sheet-footer">
+            <span class="drop-note">Drag &amp; drop any .csv / .tsv / .txt file onto this table at any time.</span>
+            <button id="toStep2Btn" class="btn btn-lime" type="button" data-i18n="btnNextStep2">Continue to Visualize &amp; Stats →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="view-studio" class="step-view">
+      <div class="studio-grid">
+        <aside class="studio-sidebar">
+          <div id="panel-step-2" class="control-stack">
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secChartType">Chart Type</h2>
+              <div id="chartTypeGrid" class="chart-type-grid"></div>
+            </div>
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secColumns">Data Mapping</h2>
+              <div id="xColWrap" class="field hidden">
+                <label for="xColSelect" data-i18n="lblXCol">X-Axis Column</label>
+                <select id="xColSelect"></select>
+              </div>
+              <div class="field">
+                <span class="field-lbl" data-i18n="lblGroupCols">Included Columns / Groups</span>
+                <div id="colChips" class="col-chips"></div>
+              </div>
+            </div>
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secStatsAnalysis">Statistics &amp; Analysis</h2>
+              <div id="opts-categorical" class="opt-group">
+                <div class="field" id="errorModeWrap">
+                  <label for="errorModeSelect" data-i18n="lblErrorBars">Error Bars</label>
+                  <select id="errorModeSelect">
+                    <option value="sd" data-i18n="errSD">Mean ± SD</option>
+                    <option value="sem" data-i18n="errSEM">Mean ± SEM</option>
+                    <option value="ci95" data-i18n="errCI95">Mean ± 95% CI</option>
+                    <option value="none" data-i18n="errNone">None</option>
+                  </select>
+                </div>
+                <label class="toggle-row">
+                  <input id="showDotsCheck" type="checkbox" checked />
+                  <span data-i18n="lblShowDots">Overlay Individual Data Points</span>
+                </label>
+                <label class="toggle-row">
+                  <input id="showSigCheck" type="checkbox" checked />
+                  <span data-i18n="lblShowSig">Show Significance Brackets (ANOVA / t-test)</span>
+                </label>
+              </div>
+              <div id="opts-scatter" class="opt-group hidden">
+                <div class="field">
+                  <label for="fitModelSelect" data-i18n="lblFitModel">Curve Regression Model</label>
+                  <select id="fitModelSelect">
+                    <option value="none" data-i18n="fitNone">None</option>
+                    <option value="linear" data-i18n="fitLinear">Linear (y = ax + b)</option>
+                    <option value="poly2" data-i18n="fitPoly2">Quadratic (Poly-2)</option>
+                    <option value="exp" data-i18n="fitExp">Exponential (a·eᵇˣ)</option>
+                    <option value="power" data-i18n="fitPower">Power Law (a·xᵇ)</option>
+                    <option value="logistic" data-i18n="fitLogistic">4PL Sigmoidal (IC50)</option>
+                    <option value="gauss" data-i18n="fitGauss">Gaussian Peak</option>
+                  </select>
+                </div>
+                <label class="toggle-row">
+                  <input id="showCICheck" type="checkbox" checked />
+                  <span data-i18n="lblShowCI">Show 95% Confidence Band</span>
+                </label>
+              </div>
+              <div id="opts-line" class="opt-group hidden">
+                <label class="toggle-row">
+                  <input id="smoothCheck" type="checkbox" />
+                  <span data-i18n="lblSmooth">Savitzky–Golay Smoothing</span>
+                </label>
+                <div class="field range-field">
+                  <label for="smoothWinSlider"><span data-i18n="lblSmoothWin">Window Size</span>: <strong id="smoothWinVal">9</strong></label>
+                  <input id="smoothWinSlider" type="range" min="5" max="25" step="2" value="9" />
+                </div>
+                <div class="field">
+                  <label for="derivSelect" data-i18n="lblDeriv">Calculus Transform</label>
+                  <select id="derivSelect">
+                    <option value="none" data-i18n="derivNone">Original Y(X)</option>
+                    <option value="dydx" data-i18n="derivDyDx">1st Derivative (dY/dX)</option>
+                    <option value="integral" data-i18n="derivInt">Cumulative Integral (∫Y dX)</option>
+                  </select>
+                </div>
+                <label class="toggle-row">
+                  <input id="findPeaksCheck" type="checkbox" />
+                  <span data-i18n="lblFindPeaks">Auto Peak Labels</span>
+                </label>
+              </div>
+              <div id="opts-hist" class="opt-group hidden">
+                <div class="field range-field">
+                  <label for="histBinsSlider"><span data-i18n="lblHistBins">Histogram Bins</span>: <strong id="histBinsVal">Auto</strong></label>
+                  <input id="histBinsSlider" type="range" min="0" max="28" step="1" value="0" />
+                </div>
+                <label class="toggle-row">
+                  <input id="showKdeCheck" type="checkbox" checked />
+                  <span data-i18n="lblShowKde">Smooth KDE Density Curve</span>
+                </label>
+                <label class="toggle-row">
+                  <input id="showNormalCheck" type="checkbox" />
+                  <span data-i18n="lblShowNormal">Normal Distribution Overlay</span>
+                </label>
+              </div>
+              <div id="opts-heatmap" class="opt-group hidden">
+                <div class="field">
+                  <label for="heatmapModeSelect" data-i18n="lblHeatmapMode">Matrix Mode</label>
+                  <select id="heatmapModeSelect">
+                    <option value="corr" data-i18n="hmCorr">Pearson Correlation Matrix (r)</option>
+                    <option value="raw" data-i18n="hmRaw">Direct Table Value Matrix</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="heatmapCmapSelect" data-i18n="lblHeatmapCmap">Color Scale</label>
+                  <select id="heatmapCmapSelect">
+                    <option value="rdbu" data-i18n="cmapRdBu">Diverging Red–Blue (Correlation)</option>
+                    <option value="viridis" data-i18n="cmapViridis">Viridis (Perceptual)</option>
+                    <option value="oliveLime" data-i18n="cmapOliveLime">Editorial Olive–Lime</option>
+                    <option value="plasma" data-i18n="cmapPlasma">Plasma (High Contrast)</option>
+                  </select>
+                </div>
+                <label class="toggle-row">
+                  <input id="showCellValsCheck" type="checkbox" checked />
+                  <span data-i18n="lblShowCellVals">Annotate Cell Values</span>
+                </label>
+              </div>
+            </div>
+            <button id="toStep3Btn" class="btn btn-carbon btn-full" type="button" data-i18n="btnNextStep3">Style for Publication →</button>
+            <button id="proHookStep2" class="pro-hook-card" type="button">
+              <span class="pro-hook-badge" data-i18n="proHookBadge">PRO ROADMAP</span>
+              <span class="pro-hook-text" data-i18n="proHookStep2Text">Multi-Panel Fig 1A–F · 2-Way ANOVA · Batch 50+ Files · AI Advisor →</span>
+            </button>
+          </div>
+          <div id="panel-step-3" class="control-stack hidden">
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secJournal">Journal Presets</h2>
+              <div id="journalPresetList" class="preset-list"></div>
+            </div>
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secLabels">Titles &amp; Axis Labels</h2>
+              <div class="field">
+                <label for="figTitleInput" data-i18n="lblFigTitle">Figure Title</label>
+                <input id="figTitleInput" type="text" placeholder="Optional title" />
+              </div>
+              <div class="field">
+                <label for="xLabelInput" data-i18n="lblXLabel">X-Axis Label</label>
+                <input id="xLabelInput" type="text" />
+              </div>
+              <div class="field">
+                <label for="yLabelInput" data-i18n="lblYLabel">Y-Axis Label</label>
+                <input id="yLabelInput" type="text" />
+              </div>
+              <div class="sym-wrap">
+                <span class="field-lbl" data-i18n="lblQuickSym">Quick Symbols</span>
+                <div id="symbolBar" class="symbol-bar"></div>
+              </div>
+            </div>
+            <div class="card control-card">
+              <h2 class="card-heading" data-i18n="secAppearance">Scales, Palette &amp; Frame</h2>
+              <div class="field">
+                <span class="field-lbl" data-i18n="lblPalette">Colorblind-Safe Palette</span>
+                <div id="paletteList" class="palette-list"></div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="xScaleSelect" data-i18n="lblXScale">X Scale</label>
+                  <select id="xScaleSelect">
+                    <option value="linear" data-i18n="scaleLinear">Linear</option>
+                    <option value="log" data-i18n="scaleLog">Log10</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="yScaleSelect" data-i18n="lblYScale">Y Scale</label>
+                  <select id="yScaleSelect">
+                    <option value="linear" data-i18n="scaleLinear">Linear</option>
+                    <option value="log" data-i18n="scaleLog">Log10</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="legendPosSelect" data-i18n="lblLegendPos">Legend Position</label>
+                <select id="legendPosSelect">
+                  <option value="top" data-i18n="legTop">Outside Top</option>
+                  <option value="tr" data-i18n="legTR">Top Right</option>
+                  <option value="tl" data-i18n="legTL">Top Left</option>
+                  <option value="none" data-i18n="legNone">Hidden</option>
+                </select>
+              </div>
+              <div class="field range-field">
+                <label for="lineWidthSlider"><span data-i18n="lblLineWidth">Stroke Width</span>: <strong id="lineWidthVal">2.3</strong> px</label>
+                <input id="lineWidthSlider" type="range" min="1.2" max="4.0" step="0.2" value="2.3" />
+              </div>
+              <label class="toggle-row"><input id="boxFrameCheck" type="checkbox" /><span data-i18n="lblBoxFrame">Full 4-Side Box Frame</span></label>
+              <label class="toggle-row"><input id="inwardTicksCheck" type="checkbox" /><span data-i18n="lblInwardTicks">Inward Ticks</span></label>
+              <label class="toggle-row"><input id="showGridCheck" type="checkbox" /><span data-i18n="lblShowGrid">Subtle Gridlines</span></label>
+            </div>
+            <button id="toStep4Btn" class="btn btn-lime btn-full" type="button" data-i18n="btnNextStep4">Go to Export &amp; Code →</button>
+          </div>
+        </aside>
+        <div class="studio-stage">
+          <div class="stage-bar">
+            <div class="stage-bar-left">
+              <span id="presetBadge" class="stage-badge">Nature / Science · 89 × 68 mm</span>
+              <span id="activeDatasetPill" class="dataset-pill">Dose-Dependent Cytotoxicity</span>
+            </div>
+            <div class="stage-bar-right">
+              <span id="coordReadout" class="coord-pill hidden">X: — · Y: —</span>
+              <button id="resetZoomBtn" class="btn btn-soft btn-sm hidden" type="button" data-i18n="btnResetZoom">Reset View</button>
+            </div>
+          </div>
+          <div class="canvas-mat">
+            <div class="paper-sheet" id="svgHost" aria-live="polite"></div>
+          </div>
+          <section class="card stats-card">
+            <div class="stats-head">
+              <div>
+                <div class="kicker" data-i18n="statsDeckKicker">STATISTICAL SUMMARY &amp; INFERENCE</div>
+                <h2 class="stats-title" data-i18n="statsDeckTitle">Automated Quantitative Diagnostics</h2>
+              </div>
+              <div class="stats-actions">
+                <button id="copyLatexBtn" class="btn btn-soft btn-sm" type="button" data-i18n="btnCopyLatex">Copy LaTeX</button>
+                <button id="copyMdBtn" class="btn btn-soft btn-sm" type="button" data-i18n="btnCopyMd">Copy Markdown</button>
+              </div>
+            </div>
+            <div id="statBanner" class="stat-banner hidden"></div>
+            <div id="kpiGrid" class="kpi-grid"></div>
+            <div id="summaryTableWrap" class="summary-table-wrap hidden"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="view-step-4" class="step-view hidden">
+      <div class="container-narrow">
+        <div class="hero-band">
+          <div>
+            <div class="kicker" data-i18n="exportHeroKicker">STEP 04 · PUBLICATION DELIVERY</div>
+            <h1 class="page-title" data-i18n="exportHeroTitle">Export print-ready figures and reproducible scripts</h1>
+            <p class="page-sub" data-i18n="exportHeroSub">Vector files stay crisp at any zoom in Illustrator, PowerPoint, and LaTeX. Generated scripts reproduce your exact figure offline.</p>
+          </div>
+        </div>
+        <div class="export-layout">
+          <div class="export-left">
+            <div class="card export-preview-card">
+              <div id="exportSvgPreview" class="export-svg-preview"></div>
+            </div>
+            <div class="export-btn-grid">
+              <button id="expSvgBtn" class="exp-card primary" type="button">
+                <strong data-i18n="btnExpSvg">Download Vector SVG</strong>
+                <small data-i18n="btnExpSvgSub">Infinite resolution · Editable in Illustrator / PowerPoint</small>
+              </button>
+              <button id="expPng600Btn" class="exp-card" type="button">
+                <strong data-i18n="btnExpPng600">Download 600 DPI PNG</strong>
+                <small data-i18n="btnExpPng600Sub">Print-ready journal raster · Pure white background</small>
+              </button>
+              <button id="expPng300Btn" class="exp-card" type="button">
+                <strong data-i18n="btnExpPng300">Download 300 DPI PNG (Transparent)</strong>
+                <small data-i18n="btnExpPng300Sub">Ideal for slides, posters &amp; dark layouts</small>
+              </button>
+              <button id="expCsvBtn" class="exp-card" type="button">
+                <strong data-i18n="btnExpCsv">Download Data Table (CSV)</strong>
+                <small data-i18n="btnExpCsvSub">Export your current edited dataset</small>
+              </button>
+              <button id="saveProjBtn" class="exp-card full-span" type="button">
+                <strong data-i18n="btnSaveProj">Save Project (.benchplot.json)</strong>
+                <small data-i18n="btnSaveProjSub">Re-open data, stats &amp; styling anytime</small>
+              </button>
+            </div>
+            <button id="proHookStep4" class="pro-hook-card" type="button">
+              <span class="pro-hook-badge" data-i18n="proHookStep4Badge">PRO &amp; COMMERCIAL LICENSE</span>
+              <span class="pro-hook-text" data-i18n="proHookStep4Text">Need CMYK/EPS multi-panel delivery, Docker on-premise, or a self-hosted commercial license? →</span>
+            </button>
+          </div>
+          <div class="card code-card">
+            <div class="code-card-head">
+              <div>
+                <h2 class="card-heading" data-i18n="codeStudioTitle">Reproducible Code Studio</h2>
+                <div class="code-tabs" role="tablist">
+                  <button class="code-tab active" data-code="python" type="button" data-i18n="codeTabPy">Python (matplotlib)</button>
+                  <button class="code-tab" data-code="r" type="button" data-i18n="codeTabR">R (ggplot2)</button>
+                  <button class="code-tab" data-code="latex" type="button" data-i18n="codeTabLatex">LaTeX Stats Table</button>
+                </div>
+              </div>
+              <div class="code-actions">
+                <button id="copyCodeBtn" class="btn btn-soft btn-sm" type="button" data-i18n="btnCopyCode">Copy Code</button>
+                <button id="downloadCodeBtn" class="btn btn-carbon btn-sm" type="button" data-i18n="btnDownloadCode">Download File</button>
+              </div>
+            </div>
+            <pre id="codePreview" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="pasteModal" class="bp-modal">
+    <div class="modal-head">
+      <h2 data-i18n="pasteTitle">Paste Spreadsheet Data</h2>
+      <button class="modal-close" data-close="pasteModal" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="modal-sub" data-i18n="pasteDesc">Copy rows directly from Excel, Google Sheets, Prism, or CSV and paste below.</p>
+    <div class="field">
+      <label for="pasteNameInput" data-i18n="pasteName">Dataset Name</label>
+      <input id="pasteNameInput" type="text" value="Pasted_Dataset" />
+    </div>
+    <textarea id="pasteTextarea" rows="9" placeholder="Control, Treatment A, Treatment B&#10;98.2, 84.1, 61.5&#10;..."></textarea>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="pasteModal" type="button" data-i18n="btnCancel">Cancel</button>
+      <button id="confirmPasteBtn" class="btn btn-carbon" type="button" data-i18n="btnImportPaste">Import Table</button>
+    </div>
+  </dialog>
+  <dialog id="servicesModal" class="bp-modal bp-modal-wide">
+    <div class="modal-head">
+      <h2 data-i18n="svcTitle">BenchPlot Pro, Lab &amp; Commercial Licensing</h2>
+      <button class="modal-close" data-close="servicesModal" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="pro-modal-tabs" role="tablist">
+      <button id="proTabRoadmap" class="pro-tab active" data-pro-tab="roadmap" type="button" data-i18n="svcTabRoadmap">Pro &amp; Lab Roadmap</button>
+      <button id="proTabEnterprise" class="pro-tab" data-pro-tab="enterprise" type="button" data-i18n="svcTabEnterprise">Enterprise &amp; License</button>
+    </div>
+    <div id="proPaneRoadmap" class="pro-pane">
+      <p class="modal-sub" data-i18n="svcFreeNote">BenchPlot Free Online Edition stays free &amp; watermark-free for personal and academic research. Vote on the Pro modules you need most:</p>
+      <div class="pro-grid">
+        <div class="pro-item">
+          <div class="pro-item-top">
+            <span class="svc-idx">01 · COMPOSER</span>
+            <button class="pro-vote-btn" data-vote="Multi-Panel Figure Composer" type="button" data-i18n="proVoteBtn">Vote / Early Access</button>
+          </div>
+          <h3 data-i18n="pro1Title">Multi-Panel Figure Composer (Fig 1A–F)</h3>
+          <p data-i18n="pro1Desc">Align multi-panel manuscript layouts with unified typography, axis snapping, automatic A/B/C/D labels, and CMYK/EPS export.</p>
+        </div>
+        <div class="pro-item">
+          <div class="pro-item-top">
+            <span class="svc-idx">02 · STATS+</span>
+            <button class="pro-vote-btn" data-vote="Extended Statistical Suite" type="button" data-i18n="proVoteBtn">Vote / Early Access</button>
+          </div>
+          <h3 data-i18n="pro2Title">Extended Statistical Suite</h3>
+          <p data-i18n="pro2Desc">Two-Way &amp; Repeated-Measures ANOVA, Mann–Whitney U, Kruskal–Wallis, Kaplan–Meier survival curves, ROC/AUC, and Volcano plots.</p>
+        </div>
+        <div class="pro-item">
+          <div class="pro-item-top">
+            <span class="svc-idx">03 · BATCH</span>
+            <button class="pro-vote-btn" data-vote="50+ File Batch & XLSX Pipeline" type="button" data-i18n="proVoteBtn">Vote / Early Access</button>
+          </div>
+          <h3 data-i18n="pro3Title">50+ File Batch &amp; Multi-Sheet XLSX Pipeline</h3>
+          <p data-i18n="pro3Desc">Drop dozens of replicate files or Excel workbooks for automated outlier screening (Grubbs/ROUT) and unified batch styling.</p>
+        </div>
+        <div class="pro-item">
+          <div class="pro-item-top">
+            <span class="svc-idx">04 · AI API</span>
+            <button class="pro-vote-btn" data-vote="AI Statistical Advisor" type="button" data-i18n="proVoteBtn">Vote / Early Access</button>
+          </div>
+          <h3 data-i18n="pro4Title">AI Statistical Advisor &amp; Results Draft</h3>
+          <p data-i18n="pro4Desc">Private server-side test recommendation, assumption verification, and 1-click publication-ready Results paragraph generation.</p>
+        </div>
+      </div>
+    </div>
+    <div id="proPaneEnterprise" class="pro-pane hidden">
+      <p class="modal-sub" data-i18n="svcLead">BenchPlot is free for personal &amp; academic use via the official online app (All Rights Reserved). Need self-hosted intranet deployment, custom binary parsers, or commercial white-label licensing?</p>
+      <div class="lic-compare">
+        <div class="lic-box">
+          <strong data-i18n="licBoxFreeTitle">Free Online Edition (Personal &amp; Academic)</strong>
+          <p data-i18n="licBoxFreeDesc">Free to use online with 0 bytes uploaded and watermark-free exports. Source code is proprietary; cloning or self-hosting is prohibited.</p>
+        </div>
+        <div class="lic-box lic-box-dark">
+          <strong data-i18n="licBoxCommTitle">Commercial &amp; On-Premise License</strong>
+          <p data-i18n="licBoxCommDesc">Unlocks self-hosted intranet/Docker builds, commercial product embedding, proprietary parsers, and BenchPlot Pro/Lab seats.</p>
+        </div>
+      </div>
+      <div class="svc-grid">
+        <div class="svc-item">
+          <span class="svc-idx">01</span>
+          <h3 data-i18n="svc1Title">Proprietary Instrument &amp; Binary Parsers</h3>
+          <p data-i18n="svc1Desc">Direct parsing plugins for closed lab binary formats, multi-sheet Excel workbooks, and LIMS / QA systems.</p>
+        </div>
+        <div class="svc-item">
+          <span class="svc-idx">02</span>
+          <h3 data-i18n="svc2Title">Batch Statistical Reporting Pipelines</h3>
+          <p data-i18n="svc2Desc">Automate repetitive multi-file analysis, hypothesis testing, anomaly flagging, and Word/PDF/HTML report generation.</p>
+        </div>
+        <div class="svc-item">
+          <span class="svc-idx">03</span>
+          <h3 data-i18n="svc3Title">Docker Air-Gapped On-Premise Deployment</h3>
+          <p data-i18n="svc3Desc">Zero-cloud intranet build unlocked for your internal domain with commercial license, custom branding, and maintenance.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="copyEmailBtn" class="btn btn-soft" type="button" data-i18n="svcCopy">Copy Email</button>
+      <a id="proContactLink" class="btn btn-carbon" href="mailto:stlmvp@163.com?subject=BenchPlot%20Pro%20%2F%20Commercial%20License%20Inquiry" data-i18n="svcEmail">Contact / Request Access: stlmvp@163.com</a>
+    </div>
+  </dialog>
+  <div id="tourLayer" class="tour-layer hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="tourBackdrop" class="tour-backdrop"></div>
+    <div id="tourSpotlight" class="tour-spotlight hidden"></div>
+    <div id="tourCard" class="tour-card tour-card-center">
+      <div class="tour-head">
+        <span id="tourBadge" class="tour-badge">WELCOME · 30s QUICK TOUR</span>
+        <div class="tour-head-right">
+          <button id="tourLangToggle" class="lang-switch lang-switch-sm" type="button" aria-label="Switch tutorial language">
+            <span data-lang="en" class="active">EN</span>
+            <span data-lang="zh">中</span>
+          </button>
+          <button id="tourCloseBtn" class="tour-close" type="button" aria-label="Close tutorial">×</button>
+        </div>
+      </div>
+      <div class="tour-progress-track hidden"><div id="tourProgressBar" class="tour-progress-bar"></div></div>
+      <h2 id="tourTitle" class="tour-title">Welcome to BenchPlot</h2>
+      <p id="tourBody" class="tour-body"></p>
+      <div id="tourExtra" class="tour-extra"></div>
+      <div class="tour-foot">
+        <button id="tourSkipBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="tourSkip">Skip</button>
+        <div class="tour-nav-btns">
+          <button id="tourPrevBtn" class="btn btn-soft btn-sm hidden" type="button" data-i18n="tourPrev">← Back</button>
+          <button id="tourNextBtn" class="btn btn-lime btn-sm" type="button">Start 4-Step Tour →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script defer src="./assets/app.bundle.js?v=2c1fb0e43d"></script>
+</body>
+</html>
